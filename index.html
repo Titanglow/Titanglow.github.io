@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA 자동화 에이전트 포트폴리오 | Titanglow</title>
+<meta name="description" content="7년 차 QA 검증 엔지니어가 로컬 LLM으로 만든 테스트 자동화 에이전트 5개를 소개합니다.">
+<meta property="og:title" content="QA 자동화 에이전트 포트폴리오">
+<meta property="og:description" content="7년 차 QA 검증 엔지니어가 로컬 LLM으로 만든 테스트 자동화 에이전트 5개를 소개합니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://titanglow.github.io/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffe45c'/%3E%3Cpath d='M8 17l6 6 11-14' fill='none' stroke='%231b1f3b' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #ffffff;
+  --panel: #f3f4fa;
+  --ink: #1b1f3b;
+  --soft: #555b7a;
+  --line: #cdd1e2;
+  --link: #3040b8;
+  --mark: #ffe45c;      /* 형광펜: README에서 옮긴 측정값에만 쓴다 */
+  --mark-ink: #1b1f3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15182b;
+    --panel: #1e2239;
+    --ink: #eceef8;
+    --soft: #adb3d0;
+    --line: #3d4363;
+    --link: #a9b4ff;
+    --mark: #f5d94e;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.7 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 28px; }
+a { color: var(--link); text-underline-offset: 4px; }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 4px; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+
+.intro { padding-block: 88px 52px; }
+.intro h1 { font-size: clamp(32px, 5.4vw, 58px); line-height: 1.24; font-weight: 800; letter-spacing: -.035em; max-width: 15em; }
+.intro p { margin-top: 24px; font-size: 19px; color: var(--soft); max-width: 36em; }
+
+h2 { font-size: 30px; line-height: 1.35; font-weight: 800; letter-spacing: -.025em; }
+.lead { margin-top: 10px; color: var(--soft); max-width: 40em; }
+section { padding: 44px 0; }
+
+/* 그림 */
+svg { display: block; width: 100%; height: auto; font-family: inherit; }
+svg text { fill: var(--ink); text-anchor: middle; }
+svg .name { font-size: 16px; font-weight: 700; }
+svg .note { font-size: 13px; fill: var(--soft); }
+svg .col { font-size: 14px; fill: var(--soft); }
+svg .box { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+svg .doc { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+svg .frame { fill: var(--panel); stroke: var(--link); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .frame-name { text-anchor: start; fill: var(--link); font-size: 14px; font-weight: 700; }
+svg .arrow { fill: none; stroke: var(--soft); stroke-width: 1.5; }
+svg .head { fill: var(--soft); }
+svg .start { text-anchor: start; }
+svg a:hover .box { stroke: var(--link); stroke-width: 2.5; }
+svg a:focus-visible { outline: none; }
+svg a:focus-visible .box { stroke: var(--link); stroke-width: 4; }
+.tall { display: none; }
+.map { margin-top: 32px; }
+
+/* 프로젝트 카드 */
+mark { background: var(--mark); color: var(--mark-ink); padding: .04em .28em; }
+.cards { margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.card { grid-column: 1 / -1; border: 1.5px solid var(--line); padding: 36px; scroll-margin-top: 20px; min-width: 0; }
+.card.wip { grid-column: auto; border-style: dashed; padding: 28px; display: flex; flex-direction: column; }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.card h3 { font-size: 25px; line-height: 1.4; font-weight: 800; letter-spacing: -.02em; }
+.wip h3 { font-size: 21px; }
+.status { color: var(--soft); font-size: 15px; }
+.body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 48px; margin-top: 22px; }
+.body > * { min-width: 0; }
+.card h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--soft); }
+.text > div + div { margin-top: 18px; }
+.results > div + div { margin-top: 16px; }
+.results dt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-weight: 700; }
+.results mark { font-size: 22px; font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.results dd { color: var(--soft); font-size: 15px; margin-top: 3px; }
+.condition { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; color: var(--soft); }
+.flow { margin-top: 30px; }
+.flow h4 { margin-bottom: 12px; }
+.foot { margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; }
+.wip .foot { margin-top: auto; padding-top: 20px; flex-direction: column; }
+.wip .what { margin-top: 12px; }
+.wip .pending { margin-top: 10px; color: var(--soft); font-size: 15px; }
+.tech { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--soft); font-size: 15px; }
+.message { grid-column: 1 / -1; padding: 24px; background: var(--panel); }
+
+.stack { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+.stack div { display: grid; grid-template-columns: 9em 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.stack dt { font-weight: 700; }
+.stack dd { color: var(--soft); }
+footer.wrap { padding-block: 40px 64px; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .wrap { padding-inline: 18px; }
+  .intro { padding-block: 52px 24px; }
+  .intro p { font-size: 17px; margin-top: 18px; }
+  h2 { font-size: 25px; }
+  section { padding: 32px 0; }
+  .wide { display: none; }
+  .tall { display: block; max-width: 400px; margin-inline: auto; }
+  .cards, .body, .stack { grid-template-columns: 1fr; }
+  .cards { gap: 20px; }
+  .card, .card.wip { grid-column: 1; padding: 24px 20px; }
+  .card h3 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header class="wrap intro">
+  <h1>로컬 LLM으로 테스트를 자동화하는 에이전트를 만듭니다</h1>
+  <p>7년 차 QA 검증 엔지니어입니다. LLM이 내놓은 결과를 그대로 믿지 않고, 정답을 아는 데이터로 얼마나 맞는지 잽니다.</p>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="map-title">
+    <h2 id="map-title">요구사항에서 실패 분석까지</h2>
+    <p class="lead">1호가 만든 TC를 3호가 실행하고, 실패는 2호가 분석합니다. 5호가 이 셋을 한 번에 잇습니다. 4호는 API 명세에서 따로 시작합니다.</p>
+    <div class="map">
+      <svg class="wide" viewBox="0 0 1000 312" role="group" aria-label="전체 흐름: SRS 문서, 1호 TC 생성, 3호 웹 테스트 실행, 2호 실패 분석, 통합 리포트 순서이고 5호가 1호부터 리포트까지 잇는다. 4호는 API 명세에서 TC 생성과 실행을 따로 한다.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+        <text class="col" x="84" y="20">요구사항</text><text class="col" x="292" y="20">TC</text><text class="col" x="500" y="20">실행</text><text class="col" x="708" y="20">실패 분석</text><text class="col" x="907" y="20">결과</text>
+        <rect class="frame" x="192" y="36" width="806" height="154"/>
+        <text class="frame-name" x="210" y="62">5호 QA 파이프라인</text>
+        <rect class="doc" x="2" y="80" width="150" height="84"/><text class="name" x="77" y="128">SRS 문서</text>
+        <a href="#p1"><rect class="box" x="210" y="80" width="164" height="84"/><text class="name" x="292" y="118">1호 TC 생성</text><text class="note" x="292" y="142">srs-qa-agent</text></a>
+        <a href="#p3"><rect class="box" x="418" y="80" width="164" height="84"/><text class="name" x="500" y="118">3호 웹 테스트</text><text class="note" x="500" y="142">web-test-agent</text></a>
+        <a href="#p2"><rect class="box" x="626" y="80" width="164" height="84"/><text class="name" x="708" y="118">2호 결함 분석</text><text class="note" x="708" y="142">test-failure-triage</text></a>
+        <rect class="doc" x="834" y="80" width="146" height="84"/><text class="name" x="907" y="128">통합 리포트</text>
+        <path class="arrow" marker-end="url(#ah)" d="M152 122H208"/><path class="arrow" marker-end="url(#ah)" d="M374 122H416"/><path class="arrow" marker-end="url(#ah)" d="M582 122H624"/><path class="arrow" marker-end="url(#ah)" d="M790 122H832"/>
+        <rect class="doc" x="2" y="222" width="150" height="76"/><text class="name" x="77" y="266">API 명세</text>
+        <a href="#p4"><rect class="box" x="210" y="222" width="372" height="76"/><text class="name" x="396" y="256">4호 API 테스트</text><text class="note" x="396" y="280">api-test-agent, TC 생성부터 실행까지</text></a>
+        <path class="arrow" marker-end="url(#ah)" d="M152 260H208"/>
+      </svg>
+      <svg class="tall" viewBox="0 0 340 672" role="group" aria-label="전체 흐름: SRS 문서, 1호 TC 생성, 3호 웹 테스트 실행, 2호 실패 분석, 통합 리포트 순서이고 5호가 1호부터 리포트까지 잇는다. 4호는 API 명세에서 TC 생성과 실행을 따로 한다.">
+        <defs><marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+        <rect class="doc" x="50" y="2" width="240" height="46"/><text class="name" x="170" y="31">SRS 문서</text>
+        <rect class="frame" x="20" y="72" width="300" height="400"/>
+        <text class="frame-name" x="34" y="96">5호 QA 파이프라인</text>
+        <a href="#p1"><rect class="box" x="50" y="112" width="240" height="66"/><text class="name" x="170" y="141">1호 TC 생성</text><text class="note" x="170" y="163">srs-qa-agent</text></a>
+        <a href="#p3"><rect class="box" x="50" y="208" width="240" height="66"/><text class="name" x="170" y="237">3호 웹 테스트</text><text class="note" x="170" y="259">web-test-agent</text></a>
+        <a href="#p2"><rect class="box" x="50" y="304" width="240" height="66"/><text class="name" x="170" y="333">2호 결함 분석</text><text class="note" x="170" y="355">test-failure-triage</text></a>
+        <rect class="doc" x="50" y="400" width="240" height="46"/><text class="name" x="170" y="429">통합 리포트</text>
+        <path class="arrow" marker-end="url(#av)" d="M170 48V110"/><path class="arrow" marker-end="url(#av)" d="M170 178V206"/><path class="arrow" marker-end="url(#av)" d="M170 274V302"/><path class="arrow" marker-end="url(#av)" d="M170 370V398"/>
+        <rect class="doc" x="50" y="510" width="240" height="46"/><text class="name" x="170" y="539">API 명세</text>
+        <a href="#p4"><rect class="box" x="50" y="586" width="240" height="66"/><text class="name" x="170" y="615">4호 API 테스트</text><text class="note" x="170" y="637">TC 생성부터 실행까지</text></a>
+        <path class="arrow" marker-end="url(#av)" d="M170 556V584"/>
+      </svg>
+    </div>
+  </section>
+
+  <section aria-labelledby="projects-title">
+    <h2 id="projects-title">프로젝트</h2>
+    <p class="lead"><mark>형광펜</mark>으로 표시한 숫자는 각 저장소 README에 기록한 측정값입니다. 어떤 조건에서 쟀는지도 함께 적었습니다.</p>
+    <div class="cards" id="cards">
+      <p class="message" id="message">프로젝트를 불러오는 중입니다. 계속 보이면 <a href="https://github.com/Titanglow?tab=repositories">GitHub 저장소 목록</a>에서 볼 수 있습니다.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="stack-title">
+    <h2 id="stack-title">기술 스택</h2>
+    <dl class="stack">
+      <div><dt>Python</dt><dd>모든 에이전트의 구현 언어</dd></div>
+      <div><dt>LangGraph</dt><dd>단계 연결, 검증 실패 시 재생성</dd></div>
+      <div><dt>Ollama</dt><dd>로컬 LLM 실행</dd></div>
+      <div><dt>pytest</dt><dd>테스트 실행, 에이전트 자체 검증</dd></div>
+      <div><dt>Playwright</dt><dd>실제 브라우저에서 웹 테스트</dd></div>
+      <div><dt>FastAPI</dt><dd>API 테스트 대상 서버</dd></div>
+      <div><dt>Docker</dt><dd>실패 환경 재현, 파이프라인 실행</dd></div>
+      <div><dt>GitHub Actions</dt><dd>코드를 올릴 때마다 자동 테스트</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap"><a href="https://github.com/Titanglow">GitHub에서 전체 저장소 보기</a></footer>
+
+<script>
+// 카드 내용은 data/projects.json에서 읽는다. 고치는 법은 README.md 참고.
+const NS = 'http://www.w3.org/2000/svg';
+
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.append(...kids);
+  return n;
+}
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text) n.textContent = text;
+  return n;
+}
+function arrow(svg, d) {
+  svg.append(svgEl('path', { class: 'arrow', d, 'marker-end': 'url(#flow-head)' }));
+}
+function box(svg, step, x, y, w, h) {
+  const cx = x + w / 2;
+  svg.append(
+    svgEl('rect', { class: 'box', x, y, width: w, height: h }),
+    svgEl('text', { class: 'name', x: cx, y: y + (step.note ? 28 : 39) }, step.name)
+  );
+  if (step.note) svg.append(svgEl('text', { class: 'note', x: cx, y: y + 50 }, step.note));
+}
+function canvas(cls, w, h, label) {
+  return svgEl('svg', { class: cls, viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label });
+}
+
+// PC: 왼쪽에서 오른쪽, 되돌아가는 선은 아래로
+function wideFlow({ steps, loops = [] }, label) {
+  const gap = 40, h = 66, w = (996 - gap * (steps.length - 1)) / steps.length;
+  const svg = canvas('wide', 1000, h + 6 + loops.length * 32, label);
+  const x = i => 2 + i * (w + gap);
+  steps.forEach((s, i) => {
+    box(svg, s, x(i), 2, w, h);
+    if (i) arrow(svg, `M${x(i) - gap} ${2 + h / 2}H${x(i) - 2}`);
+  });
+  loops.forEach((l, i) => {
+    const from = x(l.from - 1) + w / 2, to = x(l.to - 1) + w / 2 - i * 26, y = h + 14 + i * 32;
+    arrow(svg, `M${from} ${h + 2}V${y}H${to}V${h + 5}`);
+    svg.append(svgEl('text', { class: 'note', x: x(l.from - 1) - gap / 2, y: y + 17 }, l.label));
+  });
+  return svg;
+}
+
+// 폰: 위에서 아래, 되돌아가는 선은 오른쪽으로
+function tallFlow({ steps, loops = [] }, label) {
+  const gap = 28, h = 66, w = loops.length ? 196 : 240, left = loops.length ? 2 : 50;
+  const svg = canvas('tall', 340, steps.length * (h + gap) - gap + 4, label);
+  const y = i => 2 + i * (h + gap);
+  steps.forEach((s, i) => {
+    box(svg, s, left, y(i), w, h);
+    if (i) arrow(svg, `M${left + w / 2} ${y(i) - gap}V${y(i) - 2}`);
+  });
+  const edge = left + w;
+  loops.forEach((l, i) => {
+    const from = y(l.from - 1) + h / 2, to = y(l.to - 1) + h / 2 - i * 16, x = edge + 16 + i * 14;
+    arrow(svg, `M${edge} ${from}H${x}V${to}H${edge + 3}`);
+    svg.append(svgEl('text', { class: 'note start', x: edge + 24 + (loops.length - 1) * 14, y: from + 5 }, l.label));
+  });
+  return svg;
+}
+
+function repoLink(p) {
+  if (!p.public) return el('span', 'status', '비공개 저장소');
+  const a = el('a', '', `GitHub에서 ${p.name} 보기`);
+  a.href = p.url;
+  return a;
+}
+function section(title, text) {
+  return el('div', '', el('h4', '', title), el('p', '', text));
+}
+
+function card(p) {
+  const wip = p.status === '진행 중';
+  const root = el('article', wip ? 'card wip' : 'card');
+  root.id = 'p' + p.no;
+  root.append(el('div', 'card-head', el('h3', '', `${p.no}호 ${p.title}`), el('span', 'status', p.status)));
+
+  if (wip) {
+    root.append(el('p', 'what', p.what), el('p', 'pending', '결과와 처리 흐름은 정리하는 중입니다.'));
+  } else {
+    const results = el('dl', 'results');
+    const list = p.results.length ? p.results : [{ value: '측정 중', label: '' }];
+    for (const r of list) {
+      results.append(el('div', '', el('dt', '', el('mark', '', r.value), r.label), el('dd', '', r.note || '')));
+    }
+    const right = el('div', '', el('h4', '', '결과'), results);
+    if (p.condition) right.append(el('p', 'condition', p.condition));
+    root.append(el('div', 'body', el('div', 'text', section('무엇을', p.what), section('왜', p.why)), right));
+
+    if (p.flow.steps.length) {
+      const label = '처리 흐름: ' + p.flow.steps.map(s => s.name).join(', ') +
+        (p.flow.loops || []).map(l => `. ${p.flow.steps[l.from - 1].name}에서 ${l.label}: ${p.flow.steps[l.to - 1].name}`).join('');
+      root.append(el('div', 'flow', el('h4', '', '처리 흐름'), wideFlow(p.flow, label), tallFlow(p.flow, label)));
+    }
+  }
+  const tech = el('ul', 'tech', ...p.tech.map(t => el('li', '', t)));
+  tech.setAttribute('aria-label', '사용 기술');
+  root.append(el('div', 'foot', tech, repoLink(p)));
+  return root;
+}
+
+// 화살촉은 모든 카드가 함께 쓴다. display:none이면 참조가 끊기므로 크기만 0으로 둔다.
+const defs = svgEl('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute;width:0;height:0' });
+const marker = svgEl('marker', { id: 'flow-head', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' });
+marker.append(svgEl('path', { class: 'head', d: 'M0 0L10 5L0 10z' }));
+defs.append(marker);
+document.body.append(defs);
+
+fetch('data/projects.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(data => {
+    document.getElementById('cards').replaceChildren(...data.projects.map(card));
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  })
+  .catch(err => {
+    console.error('data/projects.json을 읽지 못했습니다:', err);
+    const link = el('a', '', 'GitHub 저장소 목록');
+    link.href = 'https://github.com/Titanglow?tab=repositories';
+    document.getElementById('message').replaceChildren('프로젝트 내용을 불러오지 못했습니다. ', link, '에서 볼 수 있습니다.');
+  });
+</script>
+</body>
+</html>
