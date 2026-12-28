@@ -87,29 +87,56 @@
       "no": 4,
       "title": "API 테스트 에이전트",
       "name": "api-test-agent",
-      "status": "진행 중",
+      "status": "완료",
       "public": true,
       "url": "https://github.com/Titanglow/api-test-agent",
-      "what": "OpenAPI 명세를 넣으면 로컬 LLM이 정상, 경계값, 오류 TC를 만들고 pytest로 실행합니다.",
-      "why": "",
-      "results": [],
-      "condition": "",
-      "tech": ["Python", "FastAPI", "LangGraph", "Ollama", "pytest"],
-      "flow": { "steps": [], "loops": [] }
+      "what": "OpenAPI 명세를 넣으면 로컬 LLM이 정상, 경계값, 오류 TC를 만들고, pytest로 실행해 PASS/FAIL과 실패 원인을 리포트로 내보냅니다.",
+      "why": "API 테스트는 명세에 답이 있는데도 경계값과 오류 케이스를 사람이 반복해서 작성합니다. 이 일을 로컬 LLM에 맡기면 버그를 얼마나 찾는지, 버그를 심은 서버로 쟀습니다.",
+      "results": [
+        { "value": "10/15", "label": "심은 버그 발견", "note": "첫 측정은 0/5. 원인을 고치고 버그를 늘려 다시 잼" },
+        { "value": "11%", "label": "정상 기능 오신고", "note": "정상 서버에서 판정된 테스트 65개 중 7개" },
+        { "value": "9/9", "label": "엔드포인트 커버리지", "note": "PASS나 FAIL 판정이 하나라도 나온 엔드포인트" }
+      ],
+      "condition": "qwen2.5-coder:14b로 직접 만든 API 하나를 1회 잰 값입니다. 버그 15개 중 5개는 모델이 만든 테스트를 본 뒤에 골라 쉬웠을 수 있습니다.",
+      "tech": ["Python", "FastAPI", "LangGraph", "Ollama", "pytest", "Streamlit", "GitHub Actions"],
+      "flow": {
+        "steps": [
+          { "name": "명세 읽기", "note": "OpenAPI" },
+          { "name": "TC 생성", "note": "LLM" },
+          { "name": "코드 생성", "note": "LLM" },
+          { "name": "코드 검사", "note": "실행 전 확인" },
+          { "name": "실행", "note": "pytest" },
+          { "name": "결과 정리", "note": "PASS/FAIL 리포트" }
+        ],
+        "loops": [{ "from": 4, "to": 3, "label": "실패하면 한 번 더" }]
+      }
     },
     {
       "no": 5,
       "title": "QA 파이프라인",
       "name": "qa-pipeline",
-      "status": "진행 중",
+      "status": "완료",
       "public": true,
       "url": "https://github.com/Titanglow/qa-pipeline",
       "what": "1호, 3호, 2호를 이어 SRS 하나로 TC 생성, 웹 테스트 실행, 실패 분류, 통합 리포트까지 한 번에 돌립니다.",
-      "why": "",
-      "results": [],
-      "condition": "",
-      "tech": ["Python", "Ollama", "Playwright", "Docker", "GitHub Actions"],
-      "flow": { "steps": [], "loops": [] }
+      "why": "1호, 2호, 3호는 각각 테스트 설계, 실패 분석, 테스트 실행을 자동화하지만 결과를 사람이 옮겨 줘야 이어집니다. 도구마다 다른 형식을 맞춰 그 틈을 메웠습니다.",
+      "results": [
+        { "value": "2~4개", "label": "처음 보는 앱에서 잡은 버그", "note": "앱마다 심은 버그 5개 중. 앱 4개로 확인" },
+        { "value": "46~74%", "label": "버그 없는 앱에서 PASS", "note": "나머지는 오신고나 실행 오류 등으로 통과하지 못한 TC" },
+        { "value": "34/37", "label": "가려낸 오신고", "note": "버그 없는 앱에서 난 FAIL을 테스트 문제로 분류" }
+      ],
+      "condition": "gemma4:12b가 TC와 코드를 쓰고 실패까지 분류한 결과입니다. 오신고 수치는 분류를 고친 뒤 처음 보는 앱 3개에서 쟀습니다. 남는 오신고는 사람이 확인해야 합니다.",
+      "tech": ["Python", "Ollama", "Playwright", "pytest", "Docker", "GitHub Actions"],
+      "flow": {
+        "steps": [
+          { "name": "SRS 입력", "note": "요구사항 문서" },
+          { "name": "TC 생성", "note": "1호" },
+          { "name": "웹 테스트 실행", "note": "3호" },
+          { "name": "실패 분류", "note": "2호" },
+          { "name": "통합 리포트", "note": "JSON, md" }
+        ],
+        "loops": []
+      }
     }
   ]
 }
